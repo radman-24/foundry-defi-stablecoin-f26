@@ -70,13 +70,24 @@ contract Handler is Test {
 
     function redeemCollateral(uint256 collateralSeed, uint256 amountCollateral) public {
         ERC20Mock collateral = _getCollateralFromSeed(collateralSeed);
+
         uint256 maxCollateralToRedeem = dsce.getCollateralBalanceOfUser(msg.sender, address(collateral));
+
         amountCollateral = bound(amountCollateral, 0, maxCollateralToRedeem);
+
         if (amountCollateral == 0) {
             return;
         }
+
         vm.startPrank(msg.sender);
-        dsce.redeemCollateral(address(collateral), amountCollateral);
+
+        try dsce.redeemCollateral(address(collateral), amountCollateral) {
+        // Redemption succeeded
+        }
+            catch {
+            // Expected revert: for example, breaking the health factor
+        }
+
         vm.stopPrank();
     }
 
